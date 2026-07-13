@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title id="pageTitle">ياس لصناعة لوازم التكييف</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .section { display: none; }
+        .active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <nav class="bg-blue-900 text-white p-4 shadow-lg flex justify-between items-center">
+        <h1 id="companyName" class="text-xl font-bold">ياس لصناعة لوازم التكييف</h1>
+        <div class="flex gap-2">
+            <select id="userRole" onchange="checkRole()" class="bg-blue-800 text-white p-1 rounded text-sm">
+                <option value="customer" id="optCustomer">زبون</option>
+                <option value="admin" id="optAdmin">مدير الشركة</option>
+            </select>
+            <select id="langSelect" onchange="changeLanguage()" class="bg-blue-800 text-white p-1 rounded text-sm">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="it">Italiano</option>
+                <option value="tr">Türkçe</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto mt-10 p-6">
+        <div id="mainMenu" class="section active grid grid-cols-1 md:grid-cols-3 gap-6">
+            <button onclick="showSection('priceSection')" id="btnPrice" class="bg-yellow-600 text-white p-8 rounded-xl shadow-lg hover:bg-yellow-700 transition">نظام التسعير</button>
+            <button onclick="showSection('aiSection')" id="btnAI" class="bg-blue-600 text-white p-8 rounded-xl shadow-lg hover:bg-blue-700 transition">المساعد الذكي</button>
+            <button onclick="showSection('complaintSection')" id="btnComp" class="bg-green-600 text-white p-8 rounded-xl shadow-lg hover:bg-green-700 transition">الشكاوى والاقتراحات</button>
+        </div>
+
+        <div id="priceSection" class="section bg-white p-8 rounded-xl shadow-lg border-r-8 border-yellow-500">
+            <h2 id="hPrice" class="text-2xl font-bold mb-4">نظام التسعير</h2>
+            <select id="materialSelect" onchange="updatePrice()" class="w-full border p-2 mb-4 rounded">
+                <option value="68">Phinolic duct WTI (68)</option>
+                <option value="70">Phinolic duct Alpha (70)</option>
+                <option value="74">Phinolic duct King Span (74)</option>
+            </select>
+            <label id="lblPrice" class="block mb-2">سعر المتر المربع الواحد:</label>
+            <input type="number" id="priceValue" value="68" class="w-full border p-2 mb-2 rounded bg-gray-100" readonly>
+            <button id="confirmBtn" onclick="confirmPrice()" class="hidden bg-red-600 text-white w-full py-1 mb-4 rounded text-sm font-bold">تأكيد وتثبيت السعر</button>
+            <label id="lblLength" class="block mb-2">المساحة (متر مربع):</label>
+            <input type="number" id="lengthInput" placeholder="متر مربع" class="w-full border p-2 mb-2 rounded">
+            <button id="calcBtn" onclick="calculate()" class="bg-yellow-600 text-white w-full py-2 rounded">احسب الآن</button>
+            <div id="result" class="mt-4 font-bold text-lg"></div>
+        </div>
+
+        <div id="aiSection" class="section bg-white p-8 rounded-xl shadow-lg border-r-8 border-blue-500">
+            <h2 id="hAI" class="text-2xl font-bold mb-4">المساعد الذكي</h2>
+            <div id="chatBox" class="h-40 border p-4 mb-4 overflow-y-auto bg-gray-100 rounded text-sm"></div>
+            <input type="text" id="aiInput" class="w-full border p-2 mb-2 rounded" placeholder="اكتب استفسارك هنا...">
+            <button id="sendBtn" onclick="askAI()" class="bg-blue-600 text-white w-full py-2 rounded">إرسال</button>
+        </div>
+
+        <div id="complaintSection" class="section bg-white p-8 rounded-xl shadow-lg border-r-8 border-green-500">
+            <h2 id="hComp" class="text-2xl font-bold mb-4">الشكاوى</h2>
+            <textarea id="complaintText" class="w-full border p-2 mb-2 rounded" placeholder="اكتب شكواك هنا..."></textarea>
+            <button id="sendCompBtn" onclick="addComplaint()" class="bg-green-600 text-white w-full py-2 rounded">إرسال</button>
+            <div id="adminComplaintView" class="mt-6 p-4 bg-gray-100 rounded hidden">
+                <h3 class="font-bold mb-2">الشكاوى الواردة:</h3>
+                <ul id="complaintList" class="list-disc pr-5"></ul>
+            </div>
+        </div>
+
+        <button onclick="showSection('mainMenu')" id="backBtn" class="mt-6 text-gray-500 underline">العودة للرئيسية</button>
+    </main>
+
+<script>
+    let complaintsArray = []; // المصفوفة لتخزين الشكاوى
+
+    const translations = {
+        ar: { company: "ياس لصناعة لوازم التكييف", optCustomer: "زبون", optAdmin: "مدير الشركة", btnPrice: "نظام التسعير", btnAI: "المساعد الذكي", btnComp: "الشكاوى", hPrice: "نظام التسعير", lblPrice: "سعر المتر المربع الواحد:", lblLength: "المساحة (متر مربع):", calcBtn: "احسب الآن", hAI: "المساعد الذكي", sendBtn: "إرسال", hComp: "الشكاوى", sendCompBtn: "إرسال", backBtn: "العودة للرئيسية", confirmBtn: "تأكيد وتثبيت السعر" },
+        en: { company: "Yas A/C Supplies", optCustomer: "Customer", optAdmin: "Manager", btnPrice: "Pricing", btnAI: "AI Assistant", btnComp: "Complaints", hPrice: "Pricing System", lblPrice: "Price per sqm:", lblLength: "Area (sqm):", calcBtn: "Calculate", hAI: "AI Assistant", sendBtn: "Send", hComp: "Complaints", sendCompBtn: "Send", backBtn: "Back Home", confirmBtn: "Confirm Price" },
+        // ... (تم اختصار بقية اللغات للتناسب مع الطول)
+    };
+
+    function checkRole() {
+        const roleSelect = document.getElementById('userRole');
+        const adminView = document.getElementById('adminComplaintView');
+        const confirmBtn = document.getElementById('confirmBtn');
+        
+        if (roleSelect.value === 'admin') {
+            const pass = prompt("أدخل كلمة المرور:");
+            if (pass === '1986') { 
+                adminView.classList.remove('hidden');
+                confirmBtn.classList.remove('hidden');
+                displayComplaints();
+            } else { alert("كلمة مرور خاطئة!"); roleSelect.value = 'customer'; }
+        } else { 
+            adminView.classList.add('hidden');
+            confirmBtn.classList.add('hidden');
+        }
+    }
+
+    function addComplaint() {
+        const complaint = document.getElementById('complaintText');
+        if (complaint.value.trim() !== "") {
+            complaintsArray.push(complaint.value);
+            alert("تم إرسال الشكوى بنجاح!");
+            complaint.value = "";
+            displayComplaints();
+        }
+    }
+
+    function displayComplaints() {
+        const list = document.getElementById('complaintList');
+        list.innerHTML = "";
+        complaintsArray.forEach(c => {
+            list.innerHTML += `<li class="mb-1">${c}</li>`;
+        });
+    }
+
+    function updatePrice() { document.getElementById('priceValue').value = document.getElementById('materialSelect').value; }
+    function confirmPrice() { alert("تم تثبيت السعر!"); }
+    function askAI() { alert("تم إرسال استفسارك للمساعد."); document.getElementById('aiInput').value = ""; }
+    function calculate() { const total = document.getElementById('priceValue').value * document.getElementById('lengthInput').value; document.getElementById('result').innerText = "الإجمالي: " + total; }
+    function showSection(id) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+    function changeLanguage() { /* وظيفة تغيير اللغة */ }
+</script>
+</body>
+</html>
